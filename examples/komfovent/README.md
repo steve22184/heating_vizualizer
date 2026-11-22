@@ -38,7 +38,7 @@ Connect only **one** gateway to J1 at a time – the panel plus two gateways wou
 - **Modbus ID of the unit: 20** (register 1006, range 1–100). The wall panel is a Modbus master and polls **ID 254** (registers 10900–10909) once per second; the unit answers within ~30 ms and the bus is idle about 96 % of the time. Do not use 254 from Home Assistant.
 - **Addresses:** the C4 manual numbers registers from 1, Home Assistant sends 0-based addresses – every address in the YAML is one lower (1000 → 999).
 - A second Modbus master (the gateway) on the panel bus works when it **waits for an idle bus** before sending.
-- **Keep the request rate low:** at about one request per second from the second master the panel starts showing dashes; one request every 2 s or less is fine. The example configuration reads three register blocks (~0.15 requests/s).
+- **Keep the request rate low:** at about one request per second from the second master the panel starts showing dashes; one request every 2 s or less is fine. The example configuration reads three register blocks (~0.15 requests/s). Verified in a 4-day run through the budulinek gateway: 99.99 % successful requests, no dashes on the panel.
 
 ## Choosing a gateway
 

@@ -4,7 +4,7 @@ Step-by-step from building an open-source Modbus TCP ↔ RTU gateway ([budulinek
 
 ![Komfovent Card](preview.svg)
 
-> **Status: tested** on 2026-11-17 with an Arduino Mega 2560, a W5100 Ethernet shield and an XY-485 module: unit found as 0x14 by the boot scan, 99.7 % successful reads in the load test with the panel connected. See the [test log](#10-test-log).
+> **Status: tested** on 2026-11-17 with an Arduino Mega 2560, a W5100 Ethernet shield and an XY-485 module: unit found as 0x14 by the boot scan, 99.7 % successful reads in the load test with the panel connected. **Long-term run** (2026-11-18 → 2026-11-22, almost 4 days) with the block-reading configuration: 99.99 % successful requests, no dashes on the panel. See the [test log](#10-test-log).
 
 - Unit facts (pinout, serial settings, Modbus ID, register map) and how this gateway compares to others are in the [README](README.md).
 - Helper scripts are in [`tools/`](tools); they need Python 3.8+ (`komfovent_test.py` also `pip install pymodbus`).
@@ -185,7 +185,9 @@ The schema shows outdoor air → filter → cross-counterflow plate heat exchang
 | RTU Data TX grows, RX stays 0 (module RXD LED blinks) | TXD/RXD swapped, or `mySerial` does not match the pins | Swap the wires on TX1/RX1 (XY-485: module TXD → pin 18, RXD → pin 19 worked); check `#define mySerial Serial1` |
 | Only *Invalid RTU Response*, nothing responds | Wrong pins, parity or baud | Check the J1 count; 19200 8E1 (fixed on the C4) |
 | *Response Timeout* although the wiring is right | Module switches direction too slowly | Faster module (MAX13487) or DE/RE on pin 6 |
-| Panel shows dashes instead of values | Too many requests (≈1 per second or more) | Use the block-reading configuration (~0.15 requests/s); one request every 2 s was fine in the test |
+| Panel shows dashes instead of values | Too many requests (≈1 per second or more) | Use the block-reading configuration (~0.15 requests/s); one request every 2 s was fine in the test, the block configuration ran 4 days without dashes |
+| Modbus Status shows thousands of *Invalid RTU Response* | The gateway hears the panel ↔ unit traffic (ID 254) while it waits for its own answer | Normal with the panel connected; watch *Slave Failed to Respond (Code 11)* instead – it should stay near zero |
+| Some *Response Timeout* (a few %) | The request collided with the panel's polling | Normal; the gateway retries, only code 11 means a failed request |
 | Home Assistant connection drops | All sockets in use (4 on a Nano) | Close other Modbus clients (test scripts) |
 | Whole Modbus hub missing in Home Assistant | `selects:` / `numbers:` under `modbus:` | Use the template entities from the example |
 | Values are from the neighbouring register | 1-based manual addresses used directly | Subtract 1 |
@@ -201,4 +203,5 @@ Register map, verified unit facts and sources: see the [README](README.md#regist
 | Date | Hardware | Firmware / settings | Boot scan | Load test (`--loop 300`) | Panel OK | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
 | 2026-11-17 | Arduino Mega 2560, W5100 shield, XY-485 (TXD → pin 18, RXD → pin 19) | 8.1, Serial1, 19200 8E1, Inter-frame Delay 50 ms, IP 192.168.100.254 | 0x14 found | 299/300 (99.7 %), median 16 ms | dashes at 1 request/s, OK at 1 per 2 s and slower | first boot failed on a weak power supply |
+| 2026-11-22 | same | same; Home Assistant with the block-reading configuration | 0x14 | long-term: 3 d 22 h, 53 151 responses, 7 × code 11 (99.99 %), 1071 timeouts recovered by retry, ~0.16 requests/s | **yes – no dashes in 4 days** | "Invalid RTU Response" (96 369) are the panel frames the gateway hears while waiting – harmless |
 | | | | | | | |
