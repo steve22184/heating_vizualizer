@@ -2,7 +2,7 @@
 
 Custom Lovelace card for Home Assistant **2026.9+**. Draw your heating system from devices and pipes and see it live: temperatures, running pumps, valve positions, defrosting, alarms.
 
-![Heating Visualizer Card: heat pump with ground collector, DHW tank, switching and mixing valve, circulation pump and floor heating manifold](docs/screenshot.svg)
+![Heating Visualizer Card: heat pump with ground collector, DHW tank, mixing valve, circulation pump and floor heating manifold](docs/screenshot.svg)
 
 - **Visual editor** – add devices from a list, straight from an entity, or from a template; the editor suggests add-ons from the same Home Assistant device.
 - **Add-ons** describe parts of a physical device (tank sensors, backup heater, defrost, …), no matter which integration provides the entity.
@@ -195,7 +195,7 @@ Devices only model what Home Assistant can observe – a boiler has no fuel type
 
 ### Example
 
-[`examples/stm32-regulator.yaml`](examples/stm32-regulator.yaml) is a complete card of a real installation: ground-source heat pump, accumulator tank, switching valve (upper or middle part of the tank), mixing valve, circulation pump and floor heating manifold, with overlays for the heat pump circuit, room and outdoor temperature. The entity ids belong to a DIY regulator; replace them with your own.
+[`examples/stm32-regulator.yaml`](examples/stm32-regulator.yaml) is a complete card of a real installation: ground-source heat pump, accumulator tank, mixing valve, circulation pump and floor heating manifold, with overlays for the heat pump circuit, room and outdoor temperature. The entity ids belong to a DIY regulator; replace them with your own. A switching valve (upper or middle part of the tank) is included as a commented-out block at the end of the file.
 
 ## Translations
 
