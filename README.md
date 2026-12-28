@@ -15,7 +15,7 @@ Custom Lovelace card for Home Assistant **2026.9+**. Draw your heating system fr
 
 ### HACS (recommended)
 
-1. HACS → ⋮ → **Custom repositories** → add `https://github.com/vasicekmilan90-eng/heating_vizualizer`, category **Dashboard**.
+1. HACS → ⋮ → **Custom repositories** → add `https://github.com/steve22184/heating_vizualizer`, category **Dashboard**.
 2. Install **Heating Visualizer Card** and reload the browser.
 
 ### Manual
