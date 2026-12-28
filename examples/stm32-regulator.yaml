@@ -1,6 +1,12 @@
 # Example: heating system driven by a DIY STM32 regulator (MQTT discovery, device prefix regulator_kurenia_).
-# Ground-source heat pump, 600 l accumulator, switching valve (upper/middle tank), mixing valve,
-# circulation pump and floor heating manifold. Entity ids are specific to that regulator - replace them with yours.
+# Ground-source heat pump, 600 l accumulator, mixing valve, circulation pump and floor heating manifold.
+# Firmware: https://github.com/steve22184/heating_controller, branch stm32f407zet6.
+# Entity ids are specific to that regulator - replace them with yours.
+#
+# Running devices are taken from the contactor feedback, not from the relays, so they are also right when the
+# contactors are switched by hand (MAN).
+# The floor draws from the middle of the tank. A switching valve (upper/middle tank) is not installed yet; the nodes
+# and pipes for it are at the end of this file.
 type: custom:heating-visualizer-card
 schema_version: 2
 nodes:
@@ -16,7 +22,7 @@ nodes:
       - type: direct_heating
         id: heater
       - type: electric_heater
-        entity_id: binary_sensor.regulator_kurenia_rele_spirala
+        entity_id: binary_sensor.regulator_kurenia_stykac_spirala_zopnuty
       - type: temperature
         slot: top
         entity_id: sensor.regulator_kurenia_aku_hore
@@ -29,6 +35,9 @@ nodes:
       - type: temperature
         slot: bottom
         entity_id: sensor.regulator_kurenia_aku_dole
+      - type: alarm
+        name: STB spirala
+        entity_id: binary_sensor.regulator_kurenia_stb_spirala_vybavil
     scale: 1.4
     variant: dual_coil
     volume: 600
@@ -42,7 +51,7 @@ nodes:
     position:
       x: 1060
       'y': 180
-    entity_id: binary_sensor.regulator_kurenia_rele_cerpadlo
+    entity_id: binary_sensor.regulator_kurenia_stykac_cerpadlo_zopnuty
   - id: manifold_4nw3h9qh
     type: manifold
     position:
@@ -81,10 +90,13 @@ nodes:
       x: 50
       'y': 20
     variant: v2
-    entity_id: binary_sensor.regulator_kurenia_rele_tc
+    entity_id: binary_sensor.regulator_kurenia_stykac_tc_zopnuty
     tap_action:
       action: detail
     addons:
+      - type: value
+        slot: power
+        entity_id: sensor.regulator_kurenia_elektromer_vykon
       - type: temperature
         slot: refrigerant_gas
         entity_id: sensor.regulator_kurenia_chladivo_z_tc_do_vymennika
@@ -98,14 +110,6 @@ nodes:
     position:
       x: -170
       'y': 70
-  - id: switching_valve_tvwfu55p
-    entity_id: sensor.regulator_kurenia_prepinaci_ventil_poloha
-    branch_a_value: hore
-    branch_b_value: stred
-    type: switching_valve
-    position:
-      x: 710
-      'y': 150
   - id: thermostatic_valve_kwxe8949
     type: thermostatic_valve
     position:
@@ -134,21 +138,7 @@ connections:
     to: tank_nl8y3tpc.coil_in
   - from: tank_nl8y3tpc.coil_out
     to: heat_pump_kczke7m4.v2_bottom
-  - from: tank_nl8y3tpc.hot_out2
-    to: switching_valve_tvwfu55p.out_a
-    route:
-      - - 680
-        - 60
-      - - 680
-        - 220
   - from: tank_nl8y3tpc.supply_out
-    to: switching_valve_tvwfu55p.out_b
-    route:
-      - - 630
-        - 220
-      - - 630
-        - 280
-  - from: switching_valve_tvwfu55p.in
     to: mixing_valve_amg4105s.hot_in
   - from: thermostatic_valve_kwxe8949.mixed_out
     to: dhw_outlet_r8w9navu.in
@@ -249,3 +239,78 @@ overlays:
     position:
       x: -20
       'y': 410
+  - id: o_izba_ciel
+    name: Ciel izba
+    entity_id: number.regulator_kurenia_cielova_teplota_izby
+    position:
+      x: 1210
+      'y': 90
+  - id: o_energia
+    name: Energia TC
+    entity_id: sensor.regulator_kurenia_elektromer_energia
+    position:
+      x: -20
+      'y': 440
+  - id: o_hp
+    name: Presostat HP
+    entity_id: binary_sensor.regulator_kurenia_tc_presostat_hp_zopnuty
+    position:
+      x: -20
+      'y': 200
+  - id: o_lp
+    name: Presostat LP
+    entity_id: binary_sensor.regulator_kurenia_tc_presostat_lp_zopnuty
+    position:
+      x: -20
+      'y': 230
+  - id: o_tc_rezim
+    name: TC
+    entity_id: sensor.regulator_kurenia_tc_rezim
+    position:
+      x: 1080
+      'y': 380
+    rules:
+      - condition: state
+        state: AUTO blokovane
+        effect:
+          color: red
+  - id: o_sp_dovod
+    name: Spirala
+    entity_id: sensor.regulator_kurenia_spirala_dovod
+    position:
+      x: 1080
+      'y': 410
+  - id: o_cerp_dovod
+    name: Cerpadlo
+    entity_id: sensor.regulator_kurenia_cerpadlo_dovod
+    position:
+      x: 640
+      'y': 450
+
+# ---- When the switching valve is installed (SWV_INSTALLED 1 in the firmware) ----
+# 1. Add this node:
+#  - id: switching_valve_tvwfu55p
+#    entity_id: sensor.regulator_kurenia_prepinaci_ventil_poloha
+#    branch_a_value: hore
+#    branch_b_value: stred
+#    type: switching_valve
+#    position:
+#      x: 710
+#      'y': 150
+# 2. Replace the pipe tank_nl8y3tpc.supply_out -> mixing_valve_amg4105s.hot_in by these:
+#  - from: tank_nl8y3tpc.hot_out2
+#    to: switching_valve_tvwfu55p.out_a
+#    route:
+#      - - 680
+#        - 60
+#      - - 680
+#        - 220
+#  - from: tank_nl8y3tpc.supply_out
+#    to: switching_valve_tvwfu55p.out_b
+#    route:
+#      - - 630
+#        - 220
+#      - - 630
+#        - 280
+#  - from: switching_valve_tvwfu55p.in
+#    to: mixing_valve_amg4105s.hot_in
